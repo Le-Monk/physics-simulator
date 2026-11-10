@@ -14,6 +14,8 @@ It is currently a local project only. It is not published to a public URL yet.
 - Added sample Earth, Moon, and Mars values.
 - Added a live equation readout that updates as controls change.
 - Added a visual motion stage: the object follows the selected starting height, velocity, and gravity, with Play, Pause, and Reset controls.
+- Added planet-themed backgrounds for Earth, Moon, Mars, and Custom settings.
+- Added a Slope slide physics model alongside Free fall.
 - Added a responsive layout for computers and phones.
 
 ## What's next

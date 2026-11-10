@@ -60,6 +60,17 @@
           </div>
 
           <div class="field-group">
+            <label for="model">Physics model</label>
+            <div class="select-wrap">
+              <select id="model">
+                <option value="freefall">Free fall</option>
+                <option value="slope">Slope slide</option>
+              </select>
+            </div>
+            <p class="field-hint" id="modelHint">Drop an object straight down.</p>
+          </div>
+
+          <div class="field-group">
             <div class="label-row"><label for="height">Starting height</label><output for="height" id="heightValue">20 m</output></div>
             <input id="height" type="range" min="0" max="100" value="20" step="1" />
             <div class="range-labels"><span>0 m</span><span>100 m</span></div>
@@ -86,7 +97,7 @@
               <p class="panel-kicker">02 / EQUATION</p>
               <h2>Your equation</h2>
             </div>
-            <span class="equation-tag">Free fall</span>
+            <span class="equation-tag" id="equationTag">Free fall</span>
           </div>
           <div class="equation-card">
             <div class="equation-topline"><span class="equation-dot"></span> Position over time</div>
@@ -115,11 +126,14 @@
               <button class="motion-button secondary" id="motionResetButton" type="button">↺ Reset</button>
             </div>
           </div>
-          <div class="simulation-stage" id="simulationStage" aria-label="Animated object falling under gravity">
+          <div class="simulation-stage planet-earth model-freefall" id="simulationStage" aria-label="Animated object falling under gravity">
             <div class="stage-grid"></div>
+            <div class="planet-glow"></div>
+            <div class="planet-label" id="planetLabel">EARTH · 9.81 m/s²</div>
             <div class="height-marker marker-top">START</div>
             <div class="height-marker marker-bottom">GROUND</div>
             <div class="drop-line"></div>
+            <div class="slope-ramp"></div>
             <div class="sim-object" id="simObject"><span></span></div>
             <div class="stage-caption"><span id="motionStatus">Ready to drop</span><span id="timeReadout">t = 0.00 s</span></div>
           </div>

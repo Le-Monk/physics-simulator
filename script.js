@@ -10,6 +10,9 @@ const height = document.querySelector('#height');
 const velocity = document.querySelector('#velocity');
 const equationDisplay = document.querySelector('#equationDisplay');
 const environmentHint = document.querySelector('#environmentHint');
+const model = document.querySelector('#model');
+const modelHint = document.querySelector('#modelHint');
+const equationTag = document.querySelector('#equationTag');
 const heightValue = document.querySelector('#heightValue');
 const velocityValue = document.querySelector('#velocityValue');
 const gravityReadout = document.querySelector('#gravityReadout');
@@ -29,7 +32,15 @@ function updateSimulator() {
   const startHeight = Number(height.value);
   const startVelocity = Number(velocity.value);
   const velocityText = startVelocity === 0 ? '0' : `${startVelocity > 0 ? '+' : ''}${formatNumber(startVelocity)}`;
-  equationDisplay.textContent = `h(t) = ${formatNumber(startHeight)} ${startVelocity === 0 ? '+' : startVelocity > 0 ? '+' : '−'} ${Math.abs(startVelocity) ? `${formatNumber(Math.abs(startVelocity))}t` : '0t'} − ½(${formatNumber(gravity)})t²`;
+  if (model.value === 'slope') {
+    equationDisplay.textContent = `x(t) = ${formatNumber(startVelocity)}t + ½(${formatNumber(gravity)} · sin θ)t²`;
+    equationTag.textContent = 'Slope slide';
+    modelHint.textContent = 'Slide down a gentle slope using gravity.';
+  } else {
+    equationDisplay.textContent = `h(t) = ${formatNumber(startHeight)} ${startVelocity === 0 ? '+' : startVelocity > 0 ? '+' : '−'} ${Math.abs(startVelocity) ? `${formatNumber(Math.abs(startVelocity))}t` : '0t'} − ½(${formatNumber(gravity)})t²`;
+    equationTag.textContent = 'Free fall';
+    modelHint.textContent = 'Drop an object straight down.';
+  }
   heightValue.textContent = `${formatNumber(startHeight)} m`;
   velocityValue.textContent = `${velocityText} m/s`;
   gravityReadout.textContent = formatNumber(gravity);
@@ -40,6 +51,7 @@ function updateSimulator() {
   } else {
     environmentHint.textContent = environments[environment.value].hint;
   }
+  updateVisualTheme();
 }
 
 function updateEnvironmentState() {
@@ -58,8 +70,6 @@ document.querySelector('#resetButton').addEventListener('click', () => {
   customGravity.value = 9.81;
   updateEnvironmentState();
 });
-
-updateEnvironmentState();
 
 // Visual motion for Build First feature 2: the same equation, shown as a falling object.
 const simObject = document.querySelector('#simObject');
@@ -82,7 +92,13 @@ function renderVisual() {
   const position = startHeight + startVelocity * visualTime - 0.5 * gravity * visualTime * visualTime;
   const progress = Math.min(1, Math.max(0, (startHeight - position) / Math.max(startHeight, 1)));
   const travel = Math.max(0, simulationStage.clientHeight - 65);
-  simObject.style.top = `${28 + progress * travel}px`;
+  if (model.value === 'slope') {
+    simObject.style.left = `${15 + (1 - progress) * 70}%`;
+    simObject.style.top = `${30 + progress * Math.min(150, travel)}px`;
+  } else {
+    simObject.style.left = 'calc(50% - 15px)';
+    simObject.style.top = `${28 + progress * travel}px`;
+  }
   timeReadout.textContent = `t = ${visualTime.toFixed(2)} s`;
   if (position <= 0 && visualTime > 0) motionStatus.textContent = 'Landed';
   else if (visualRunning) motionStatus.textContent = 'In motion';
@@ -115,6 +131,14 @@ function resetVisual() {
   renderVisual();
 }
 
+function updateVisualTheme() {
+  const environmentClass = `planet-${environment.value}`;
+  simulationStage.classList.remove('planet-earth', 'planet-moon', 'planet-mars', 'planet-custom', 'model-freefall', 'model-slope');
+  simulationStage.classList.add(environmentClass, `model-${model.value}`);
+  const gravity = getGravity();
+  document.querySelector('#planetLabel').textContent = `${environment.value.toUpperCase()} · ${formatNumber(gravity)} m/s²`;
+}
+
 playButton.addEventListener('click', () => {
   if (visualRunning) {
     visualRunning = false;
@@ -133,7 +157,12 @@ playButton.addEventListener('click', () => {
 });
 
 motionResetButton.addEventListener('click', resetVisual);
-[height, velocity, customGravity, environment].forEach((input) => input.addEventListener('input', resetVisual));
+[height, velocity, customGravity, environment, model].forEach((input) => input.addEventListener('input', resetVisual));
 environment.addEventListener('change', resetVisual);
+model.addEventListener('change', () => {
+  updateSimulator();
+  resetVisual();
+});
 window.addEventListener('resize', renderVisual);
 renderVisual();
+updateEnvironmentState();
