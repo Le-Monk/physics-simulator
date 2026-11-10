@@ -93,8 +93,16 @@ function renderVisual() {
   const progress = Math.min(1, Math.max(0, (startHeight - position) / Math.max(startHeight, 1)));
   const travel = Math.max(0, simulationStage.clientHeight - 65);
   if (model.value === 'slope') {
-    simObject.style.left = `${15 + (1 - progress) * 70}%`;
-    simObject.style.top = `${30 + progress * Math.min(150, travel)}px`;
+    const stageWidth = simulationStage.clientWidth;
+    const stageHeight = simulationStage.clientHeight;
+    const rampStartX = stageWidth * 0.15;
+    const rampEndX = stageWidth * 0.88;
+    const rampBaseY = stageHeight - 39;
+    const rampAngle = 12 * Math.PI / 180;
+    const ballCenterX = rampEndX - progress * (rampEndX - rampStartX);
+    const ballCenterY = rampBaseY - Math.sin(rampAngle) * (ballCenterX - rampStartX);
+    simObject.style.left = `${ballCenterX - 15}px`;
+    simObject.style.top = `${ballCenterY - 15}px`;
   } else {
     simObject.style.left = 'calc(50% - 15px)';
     simObject.style.top = `${28 + progress * travel}px`;
