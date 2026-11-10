@@ -17,6 +17,7 @@ It is currently a local project only. It is not published to a public URL yet.
 - Added planet-themed backgrounds for Earth, Moon, Mars, and Custom settings.
 - Added a Slope slide physics model alongside Free fall.
 - Added a responsive layout for computers and phones.
+- Improved the phone layout with wrapped equations, larger touch targets, stacked small-screen readouts, and no sideways scrolling.
 
 ## What's next
 
