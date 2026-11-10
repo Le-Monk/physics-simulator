@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Physics Simulator — tune physics controls and explore equations." />
+  <title>Physics Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Physics Simulator home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>Physics <em>Simulator</em></span>
+      </a>
+      <div class="student-pill"><span class="status-dot"></span> Student workspace</div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">BUILD 01 <span></span> CONTROL THE PHYSICS</p>
+          <h1>Make an equation<br /><i>feel real.</i></h1>
+          <p class="hero-text">Tune the starting conditions and environment, then watch the equation update as you explore.</p>
+        </div>
+        <div class="hero-orbit" aria-hidden="true">
+          <div class="orbit-ring ring-one"></div>
+          <div class="orbit-ring ring-two"></div>
+          <div class="orbit-core"><span>g</span></div>
+          <span class="orbit-label label-top">gravity</span>
+          <span class="orbit-label label-bottom">motion</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Physics controls workspace">
+        <div class="panel controls-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">01 / INPUT</p>
+              <h2>Set the conditions</h2>
+            </div>
+            <span class="live-badge"><span></span> Live</span>
+          </div>
+
+          <div class="field-group">
+            <label for="environment">Environment</label>
+            <div class="select-wrap">
+              <select id="environment">
+                <option value="earth">Earth</option>
+                <option value="moon">Moon</option>
+                <option value="mars">Mars</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+            <p class="field-hint" id="environmentHint">Everyday gravity · 9.81 m/s²</p>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row"><label for="height">Starting height</label><output for="height" id="heightValue">20 m</output></div>
+            <input id="height" type="range" min="0" max="100" value="20" step="1" />
+            <div class="range-labels"><span>0 m</span><span>100 m</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row"><label for="velocity">Starting velocity</label><output for="velocity" id="velocityValue">0 m/s</output></div>
+            <input id="velocity" type="range" min="-30" max="30" value="0" step="1" />
+            <div class="range-labels"><span>-30 m/s</span><span>30 m/s</span></div>
+          </div>
+
+          <div class="field-group compact-group">
+            <label for="customGravity">Custom gravity <span>(optional)</span></label>
+            <div class="input-with-unit"><input id="customGravity" type="number" min="0" max="50" value="9.81" step="0.01" disabled /><span>m/s²</span></div>
+            <p class="field-hint">Choose Custom above to edit this value.</p>
+          </div>
+
+          <button class="reset-button" id="resetButton" type="button"><span aria-hidden="true">↺</span> Reset to Earth defaults</button>
+        </div>
+
+        <div class="panel equation-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">02 / EQUATION</p>
+              <h2>Your equation</h2>
+            </div>
+            <span class="equation-tag">Free fall</span>
+          </div>
+          <div class="equation-card">
+            <div class="equation-topline"><span class="equation-dot"></span> Position over time</div>
+            <div class="equation" id="equationDisplay">h(t) = 20 + 0t − ½(9.81)t²</div>
+            <p class="equation-description">This formula estimates an object's height as it moves under constant gravity.</p>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout"><span>Gravity</span><strong id="gravityReadout">9.81</strong><small>m/s²</small></div>
+            <div class="readout"><span>Initial height</span><strong id="heightReadout">20</strong><small>meters</small></div>
+            <div class="readout"><span>Initial velocity</span><strong id="velocityReadout">0</strong><small>m/s</small></div>
+          </div>
+
+          <div class="tip-card"><span class="tip-icon">✦</span><div><strong>Try this</strong><p>Switch to the Moon and compare how gravity changes the equation.</p></div></div>
+          <div class="coming-soon"><span class="coming-line"></span><span>Next: turn this equation into motion</span><span class="coming-line"></span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Physics Simulator <b>·</b> Built for curious minds</span><span>Feature 01 / 03</span></footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
