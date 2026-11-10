@@ -60,3 +60,80 @@ document.querySelector('#resetButton').addEventListener('click', () => {
 });
 
 updateEnvironmentState();
+
+// Visual motion for Build First feature 2: the same equation, shown as a falling object.
+const simObject = document.querySelector('#simObject');
+const simulationStage = document.querySelector('#simulationStage');
+const playButton = document.querySelector('#playButton');
+const playIcon = document.querySelector('#playIcon');
+const playLabel = document.querySelector('#playLabel');
+const motionResetButton = document.querySelector('#motionResetButton');
+const motionStatus = document.querySelector('#motionStatus');
+const timeReadout = document.querySelector('#timeReadout');
+let visualTime = 0;
+let visualFrame;
+let visualLastFrame;
+let visualRunning = false;
+
+function renderVisual() {
+  const gravity = getGravity();
+  const startHeight = Number(height.value);
+  const startVelocity = Number(velocity.value);
+  const position = startHeight + startVelocity * visualTime - 0.5 * gravity * visualTime * visualTime;
+  const progress = Math.min(1, Math.max(0, (startHeight - position) / Math.max(startHeight, 1)));
+  const travel = Math.max(0, simulationStage.clientHeight - 65);
+  simObject.style.top = `${28 + progress * travel}px`;
+  timeReadout.textContent = `t = ${visualTime.toFixed(2)} s`;
+  if (position <= 0 && visualTime > 0) motionStatus.textContent = 'Landed';
+  else if (visualRunning) motionStatus.textContent = 'In motion';
+  else motionStatus.textContent = visualTime > 0 ? 'Paused' : 'Ready to drop';
+}
+
+function animateVisual(timestamp) {
+  if (!visualLastFrame) visualLastFrame = timestamp;
+  visualTime += Math.min((timestamp - visualLastFrame) / 1000, 0.05);
+  visualLastFrame = timestamp;
+  renderVisual();
+  const position = Number(height.value) + Number(velocity.value) * visualTime - 0.5 * getGravity() * visualTime * visualTime;
+  if (position <= 0) {
+    visualRunning = false;
+    playIcon.textContent = '▶';
+    playLabel.textContent = 'Play again';
+    renderVisual();
+    return;
+  }
+  visualFrame = requestAnimationFrame(animateVisual);
+}
+
+function resetVisual() {
+  visualRunning = false;
+  cancelAnimationFrame(visualFrame);
+  visualTime = 0;
+  visualLastFrame = 0;
+  playIcon.textContent = '▶';
+  playLabel.textContent = 'Play';
+  renderVisual();
+}
+
+playButton.addEventListener('click', () => {
+  if (visualRunning) {
+    visualRunning = false;
+    cancelAnimationFrame(visualFrame);
+    playIcon.textContent = '▶';
+    playLabel.textContent = 'Play';
+    renderVisual();
+    return;
+  }
+  if (visualTime > 0 && Number(height.value) + Number(velocity.value) * visualTime - 0.5 * getGravity() * visualTime * visualTime <= 0) resetVisual();
+  visualRunning = true;
+  visualLastFrame = 0;
+  playIcon.textContent = 'Ⅱ';
+  playLabel.textContent = 'Pause';
+  visualFrame = requestAnimationFrame(animateVisual);
+});
+
+motionResetButton.addEventListener('click', resetVisual);
+[height, velocity, customGravity, environment].forEach((input) => input.addEventListener('input', resetVisual));
+environment.addEventListener('change', resetVisual);
+window.addEventListener('resize', renderVisual);
+renderVisual();

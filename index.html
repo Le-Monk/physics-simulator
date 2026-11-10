@@ -103,6 +103,28 @@
           <div class="tip-card"><span class="tip-icon">✦</span><div><strong>Try this</strong><p>Switch to the Moon and compare how gravity changes the equation.</p></div></div>
           <div class="coming-soon"><span class="coming-line"></span><span>Next: turn this equation into motion</span><span class="coming-line"></span></div>
         </div>
+
+        <div class="panel visual-panel">
+          <div class="panel-heading visual-heading">
+            <div>
+              <p class="panel-kicker">03 / MOTION</p>
+              <h2>See the action</h2>
+            </div>
+            <div class="motion-controls" aria-label="Motion controls">
+              <button class="motion-button" id="playButton" type="button"><span id="playIcon">▶</span> <span id="playLabel">Play</span></button>
+              <button class="motion-button secondary" id="motionResetButton" type="button">↺ Reset</button>
+            </div>
+          </div>
+          <div class="simulation-stage" id="simulationStage" aria-label="Animated object falling under gravity">
+            <div class="stage-grid"></div>
+            <div class="height-marker marker-top">START</div>
+            <div class="height-marker marker-bottom">GROUND</div>
+            <div class="drop-line"></div>
+            <div class="sim-object" id="simObject"><span></span></div>
+            <div class="stage-caption"><span id="motionStatus">Ready to drop</span><span id="timeReadout">t = 0.00 s</span></div>
+          </div>
+          <p class="visual-note">The object follows the same starting height, velocity, and gravity you set above.</p>
+        </div>
       </section>
     </main>
 
