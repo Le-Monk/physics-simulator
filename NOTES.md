@@ -1,5 +1,7 @@
 # Physics Simulator
 
+After each commit, push it to GitHub.
+
 ## How to run
 
 This is a plain HTML/CSS/JavaScript site with no build step. Open `index.html` in a browser, or start a local server in this folder with `python -m http.server 8000` and visit `http://localhost:8000`.
