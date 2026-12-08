@@ -12,6 +12,9 @@ const equationDisplay = document.querySelector('#equationDisplay');
 const environmentHint = document.querySelector('#environmentHint');
 const model = document.querySelector('#model');
 const modelHint = document.querySelector('#modelHint');
+const launchAngle = document.querySelector('#launchAngle');
+const launchAngleGroup = document.querySelector('#launchAngleGroup');
+const launchAngleValue = document.querySelector('#launchAngleValue');
 const equationTag = document.querySelector('#equationTag');
 const heightValue = document.querySelector('#heightValue');
 const velocityValue = document.querySelector('#velocityValue');
@@ -36,6 +39,10 @@ function updateSimulator() {
     equationDisplay.textContent = `x(t) = ${formatNumber(startVelocity)}t + ½(${formatNumber(gravity)} · sin θ)t²`;
     equationTag.textContent = 'Slope slide';
     modelHint.textContent = 'Slide down a gentle slope using gravity.';
+  } else if (model.value === 'projectile') {
+    equationDisplay.textContent = `x(t) = v cos θ · t  |  y(t) = ${formatNumber(startHeight)} + v sin θ · t − ½(${formatNumber(gravity)})t²`;
+    equationTag.textContent = 'Projectile launch';
+    modelHint.textContent = 'Launch an object and follow its curved path.';
   } else {
     equationDisplay.textContent = `h(t) = ${formatNumber(startHeight)} ${startVelocity === 0 ? '+' : startVelocity > 0 ? '+' : '−'} ${Math.abs(startVelocity) ? `${formatNumber(Math.abs(startVelocity))}t` : '0t'} − ½(${formatNumber(gravity)})t²`;
     equationTag.textContent = 'Free fall';
@@ -46,6 +53,8 @@ function updateSimulator() {
   gravityReadout.textContent = formatNumber(gravity);
   heightReadout.textContent = formatNumber(startHeight);
   velocityReadout.textContent = velocityText;
+  launchAngleValue.textContent = `${formatNumber(launchAngle.value)}°`;
+  launchAngleGroup.hidden = model.value !== 'projectile';
   if (environment.value === 'custom') {
     environmentHint.textContent = 'Your experiment · custom gravity';
   } else {
@@ -61,13 +70,14 @@ function updateEnvironmentState() {
   updateSimulator();
 }
 
-[height, velocity, customGravity].forEach((input) => input.addEventListener('input', updateSimulator));
+[height, velocity, customGravity, launchAngle].forEach((input) => input.addEventListener('input', updateSimulator));
 environment.addEventListener('change', updateEnvironmentState);
 document.querySelector('#resetButton').addEventListener('click', () => {
   environment.value = 'earth';
   height.value = 20;
   velocity.value = 0;
   customGravity.value = 9.81;
+  launchAngle.value = 45;
   updateEnvironmentState();
 });
 
@@ -80,6 +90,7 @@ const playLabel = document.querySelector('#playLabel');
 const motionResetButton = document.querySelector('#motionResetButton');
 const motionStatus = document.querySelector('#motionStatus');
 const timeReadout = document.querySelector('#timeReadout');
+const trajectoryPath = document.querySelector('#trajectoryPath');
 let visualTime = 0;
 let visualFrame;
 let visualLastFrame;
@@ -89,10 +100,34 @@ function renderVisual() {
   const gravity = getGravity();
   const startHeight = Number(height.value);
   const startVelocity = Number(velocity.value);
+  const angle = Number(launchAngle.value) * Math.PI / 180;
+  const travel = Math.max(0, simulationStage.clientHeight - 65);
+  const groundY = simulationStage.clientHeight - 39;
+  const startX = simulationStage.clientWidth * 0.15;
+  const flightTime = (startVelocity * Math.sin(angle) + Math.sqrt(Math.max(0, (startVelocity * Math.sin(angle)) ** 2 + 2 * gravity * startHeight))) / Math.max(gravity, 0.01);
   const position = startHeight + startVelocity * visualTime - 0.5 * gravity * visualTime * visualTime;
   const progress = Math.min(1, Math.max(0, (startHeight - position) / Math.max(startHeight, 1)));
-  const travel = Math.max(0, simulationStage.clientHeight - 65);
-  if (model.value === 'slope') {
+  trajectoryPath.setAttribute('d', '');
+  if (model.value === 'projectile') {
+    const horizontalDistance = Math.max(1, startVelocity * Math.cos(angle) * flightTime);
+    const peakHeight = Math.max(startHeight, startHeight + (startVelocity * Math.sin(angle)) ** 2 / Math.max(2 * gravity, 0.01));
+    const horizontalScale = (simulationStage.clientWidth * 0.7) / horizontalDistance;
+    const verticalScale = travel / Math.max(peakHeight, 1);
+    const toScreen = (time) => {
+      const x = startX + startVelocity * Math.cos(angle) * time * horizontalScale;
+      const y = groundY - Math.max(0, startHeight + startVelocity * Math.sin(angle) * time - 0.5 * gravity * time * time) * verticalScale;
+      return [x, y];
+    };
+    const points = [];
+    for (let index = 0; index <= 40; index += 1) {
+      const [x, y] = toScreen(flightTime * index / 40);
+      points.push(`${index === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    trajectoryPath.setAttribute('d', points.join(' '));
+    const [objectX, objectY] = toScreen(Math.min(visualTime, flightTime));
+    simObject.style.left = `${objectX - 15}px`;
+    simObject.style.top = `${objectY - 15}px`;
+  } else if (model.value === 'slope') {
     const stageWidth = simulationStage.clientWidth;
     const stageHeight = simulationStage.clientHeight;
     const rampStartX = stageWidth * 0.15;
@@ -108,7 +143,7 @@ function renderVisual() {
     simObject.style.top = `${28 + progress * travel}px`;
   }
   timeReadout.textContent = `t = ${visualTime.toFixed(2)} s`;
-  if (position <= 0 && visualTime > 0) motionStatus.textContent = 'Landed';
+  if ((model.value === 'projectile' && visualTime >= flightTime && visualTime > 0) || (model.value !== 'projectile' && position <= 0 && visualTime > 0)) motionStatus.textContent = 'Landed';
   else if (visualRunning) motionStatus.textContent = 'In motion';
   else motionStatus.textContent = visualTime > 0 ? 'Paused' : 'Ready to drop';
 }
@@ -118,8 +153,11 @@ function animateVisual(timestamp) {
   visualTime += Math.min((timestamp - visualLastFrame) / 1000, 0.05);
   visualLastFrame = timestamp;
   renderVisual();
+  const angle = Number(launchAngle.value) * Math.PI / 180;
+  const projectileFlightTime = (Number(velocity.value) * Math.sin(angle) + Math.sqrt(Math.max(0, (Number(velocity.value) * Math.sin(angle)) ** 2 + 2 * getGravity() * Number(height.value)))) / Math.max(getGravity(), 0.01);
   const position = Number(height.value) + Number(velocity.value) * visualTime - 0.5 * getGravity() * visualTime * visualTime;
-  if (position <= 0) {
+  const finished = model.value === 'projectile' ? visualTime >= projectileFlightTime : position <= 0;
+  if (finished) {
     visualRunning = false;
     playIcon.textContent = '▶';
     playLabel.textContent = 'Play again';
@@ -156,7 +194,10 @@ playButton.addEventListener('click', () => {
     renderVisual();
     return;
   }
-  if (visualTime > 0 && Number(height.value) + Number(velocity.value) * visualTime - 0.5 * getGravity() * visualTime * visualTime <= 0) resetVisual();
+  const angle = Number(launchAngle.value) * Math.PI / 180;
+  const projectileFlightTime = (Number(velocity.value) * Math.sin(angle) + Math.sqrt(Math.max(0, (Number(velocity.value) * Math.sin(angle)) ** 2 + 2 * getGravity() * Number(height.value)))) / Math.max(getGravity(), 0.01);
+  const currentPosition = Number(height.value) + Number(velocity.value) * visualTime - 0.5 * getGravity() * visualTime * visualTime;
+  if (visualTime > 0 && (model.value === 'projectile' ? visualTime >= projectileFlightTime : currentPosition <= 0)) resetVisual();
   visualRunning = true;
   visualLastFrame = 0;
   playIcon.textContent = 'Ⅱ';
@@ -165,7 +206,7 @@ playButton.addEventListener('click', () => {
 });
 
 motionResetButton.addEventListener('click', resetVisual);
-[height, velocity, customGravity, environment, model].forEach((input) => input.addEventListener('input', resetVisual));
+[height, velocity, customGravity, environment, model, launchAngle].forEach((input) => input.addEventListener('input', resetVisual));
 environment.addEventListener('change', resetVisual);
 model.addEventListener('change', () => {
   updateSimulator();

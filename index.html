@@ -65,9 +65,16 @@
               <select id="model">
                 <option value="freefall">Free fall</option>
                 <option value="slope">Slope slide</option>
+                <option value="projectile">Projectile launch</option>
               </select>
             </div>
             <p class="field-hint" id="modelHint">Drop an object straight down.</p>
+          </div>
+
+          <div class="field-group projectile-field" id="launchAngleGroup" hidden>
+            <div class="label-row"><label for="launchAngle">Launch angle</label><output for="launchAngle" id="launchAngleValue">45°</output></div>
+            <input id="launchAngle" type="range" min="0" max="90" value="45" step="1" />
+            <div class="range-labels"><span>0°</span><span>90°</span></div>
           </div>
 
           <div class="field-group">
@@ -134,6 +141,7 @@
             <div class="height-marker marker-bottom">GROUND</div>
             <div class="drop-line"></div>
             <div class="slope-ramp"></div>
+            <svg class="trajectory-svg" aria-hidden="true" preserveAspectRatio="none"><path id="trajectoryPath" /></svg>
             <div class="sim-object" id="simObject"><span></span></div>
             <div class="stage-caption"><span id="motionStatus">Ready to drop</span><span id="timeReadout">t = 0.00 s</span></div>
           </div>
