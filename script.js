@@ -93,13 +93,16 @@ function updateSimulator() {
 }
 
 function updateEnvironmentState() {
-  const isCustom = environment.value === 'custom';
-  customGravity.disabled = !isCustom;
-  if (!isCustom) customGravity.value = environments[environment.value].gravity;
+  if (environment.value !== 'custom') customGravity.value = environments[environment.value].gravity;
   updateSimulator();
 }
 
-[height, velocity, customGravity, force, mass, launchAngle].forEach((input) => input.addEventListener('input', updateSimulator));
+[height, velocity, force, mass, launchAngle].forEach((input) => input.addEventListener('input', updateSimulator));
+customGravity.addEventListener('input', () => {
+  environment.value = 'custom';
+  updateSimulator();
+  resetVisual();
+});
 environment.addEventListener('change', updateEnvironmentState);
 document.querySelector('#resetButton').addEventListener('click', () => {
   environment.value = 'earth';
@@ -239,7 +242,7 @@ playButton.addEventListener('click', () => {
 });
 
 motionResetButton.addEventListener('click', resetVisual);
-[height, velocity, customGravity, force, mass, environment, model, launchAngle].forEach((input) => input.addEventListener('input', resetVisual));
+[height, velocity, force, mass, environment, model, launchAngle].forEach((input) => input.addEventListener('input', resetVisual));
 environment.addEventListener('change', resetVisual);
 model.addEventListener('change', () => {
   updateSimulator();
