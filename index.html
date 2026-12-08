@@ -95,6 +95,17 @@
             <p class="field-hint">Choose Custom above to edit this value.</p>
           </div>
 
+          <div class="field-group compact-group">
+            <label for="force">Applied force</label>
+            <div class="input-with-unit"><input id="force" type="number" min="-100" max="100" value="0" step="0.1" /><span>N</span></div>
+            <p class="field-hint">Positive pushes up; negative pushes down.</p>
+          </div>
+
+          <div class="field-group compact-group">
+            <label for="mass">Object mass</label>
+            <div class="input-with-unit"><input id="mass" type="number" min="0.1" max="100" value="1" step="0.1" /><span>kg</span></div>
+          </div>
+
           <button class="reset-button" id="resetButton" type="button"><span aria-hidden="true">↺</span> Reset to Earth defaults</button>
         </div>
 
@@ -116,6 +127,8 @@
             <div class="readout"><span>Gravity</span><strong id="gravityReadout">9.81</strong><small>m/s²</small></div>
             <div class="readout"><span>Initial height</span><strong id="heightReadout">20</strong><small>meters</small></div>
             <div class="readout"><span>Initial velocity</span><strong id="velocityReadout">0</strong><small>m/s</small></div>
+            <div class="readout"><span>Applied force</span><strong id="forceReadout">0</strong><small>newtons</small></div>
+            <div class="readout"><span>Net acceleration</span><strong id="accelerationReadout">−9.81</strong><small>m/s²</small></div>
           </div>
 
           <div class="tip-card"><span class="tip-icon">✦</span><div><strong>Try this</strong><p>Switch to the Moon and compare how gravity changes the equation.</p></div></div>
@@ -145,7 +158,7 @@
             <div class="sim-object" id="simObject"><span></span></div>
             <div class="stage-caption"><span id="motionStatus">Ready to drop</span><span id="timeReadout">t = 0.00 s</span></div>
           </div>
-          <p class="visual-note">The object follows the same starting height, velocity, and gravity you set above.</p>
+          <p class="visual-note">The object follows your starting conditions, environment, mass, and applied force.</p>
         </div>
       </section>
     </main>
